@@ -111,12 +111,15 @@ h1 {
 /* GAME BOARD */
 
 .game-board {
-  width: min(1000px, 92vw);
-  height: min(600px, 60vh);
+  width: min(1000px, 94vw);
+  height: min(600px, 65vh);
+
+  aspect-ratio: 5 / 3;
+  max-height: 75vh;
 
   position: relative;
   overflow: hidden;
-
+  touch-action: none;
   background:
     linear-gradient(
       90deg,
@@ -295,6 +298,22 @@ h1 {
 
 /* RESPONSIVE */
 
+@media (max-width: 768px) {
+  .game-board {
+    width: 96vw;
+    height: 70vh;
+    max-height: 70vh;
+  }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .game-board {
+    width: 92vw;
+    height: 82vh;
+    max-height: 82vh;
+  }
+}
+
 @media (max-width: 600px) {
   .app {
     padding: 1rem;
@@ -448,4 +467,47 @@ h1 {
     opacity: 0.9;
     transform: scale(0.9);
   }
+}
+
+.mobile-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.game-button {
+  min-width: 180px;
+  padding: 14px 24px;
+
+  border: 2px solid var(--cyan);
+  border-radius: 12px;
+
+  background: #080808;
+  color: white;
+
+  font-family: "Courier New", monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08rem;
+
+  cursor: pointer;
+  touch-action: manipulation;
+
+  box-shadow:
+    0 0 10px var(--cyan),
+    0 0 25px rgba(0, 245, 255, 0.3);
+
+  transition: transform 0.15s ease;
+}
+
+.game-button:active {
+  transform: scale(0.96);
+}
+
+.pause-button {
+  border-color: var(--pink);
+
+  box-shadow:
+    0 0 10px var(--pink),
+    0 0 25px rgba(255, 46, 136, 0.3);
 }

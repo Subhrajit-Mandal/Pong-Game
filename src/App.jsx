@@ -15,6 +15,45 @@ function App() {
   const rightPaddleRef = useRef(null);
   const ballRef = useRef(null);
 
+  const handleTouchMove = (event) => {
+    if (
+      game.current.status !== "playing" ||
+      !gameBoardRef.current
+    ) {
+      return;
+    }
+
+    const board =
+      gameBoardRef.current.getBoundingClientRect();
+
+    for (const touch of event.touches) {
+      const touchX = touch.clientX - board.left;
+      const touchY = touch.clientY - board.top;
+
+      // Convert finger Y position into percentage
+      const paddleY =
+        (touchY / board.height) * 100;
+
+      // Keep paddle inside the board
+      const clampedY = Math.max(
+        10,
+        Math.min(90, paddleY)
+      );
+
+      // Left half controls Player 1
+      if (touchX < board.width / 2) {
+        game.current.leftPaddleY =
+          clampedY;
+      }
+
+      // Right half controls Player 2
+      else {
+        game.current.rightPaddleY =
+          clampedY;
+      }
+    }
+  };
+
   // Keys currently being pressed
   const keys = useRef({
     w: false,
@@ -105,19 +144,28 @@ function App() {
   };
 
   const startGame = () => {
-    startCountdown(
-      Math.random() > 0.5 ? 1 : -1
-    );
+    if (game.current.status === "playing") return;
+
+    setLeftScore(0);
+    setRightScore(0);
+
+    game.current.leftScore = 0;
+    game.current.rightScore = 0;
+
+    resetBall();
+
+    game.current.status = "countdown";
+    setGameStatus("countdown");
+
+    startCountdown(1);
   };
 
   const togglePause = () => {
-    const currentGame = game.current;
-
-    if (currentGame.status === "playing") {
-      currentGame.status = "paused";
+    if (game.current.status === "playing") {
+      game.current.status = "paused";
       setGameStatus("paused");
-    } else if (currentGame.status === "paused") {
-      currentGame.status = "playing";
+    } else if (game.current.status === "paused") {
+      game.current.status = "playing";
       setGameStatus("playing");
     }
   };
@@ -507,7 +555,11 @@ function App() {
         </div>
       </div>
 
-      <div className="game-board">
+      <div
+        ref={gameBoardRef}
+        className="game-board"
+        onTouchMove={handleTouchMove}
+      >
         <div className="center-line"></div>
 
         <div
@@ -529,7 +581,13 @@ function App() {
         {gameStatus === "start" && (
           <div className="game-message">
             <h2>READY?</h2>
-            <p>Press SPACE to start</p>
+
+            <button
+              className="game-button start-button"
+              onClick={startGame}
+            >
+              ▶ START GAME
+            </button>
           </div>
         )}
 
@@ -546,7 +604,13 @@ function App() {
         {gameStatus === "paused" && (
           <div className="game-message">
             <h2>PAUSED</h2>
-            <p>Press P to continue</p>
+
+            <button
+              className="game-button resume-button"
+              onClick={togglePause}
+            >
+              ▶ RESUME
+            </button>
           </div>
         )}
 
@@ -556,6 +620,17 @@ function App() {
             <h2>{winner} WINS!</h2>
             <p>Press SPACE to play again</p>
           </div>
+        )}
+      </div>
+
+      <div className="mobile-controls">
+        {gameStatus === "playing" && (
+          <button
+            className="game-button pause-button"
+            onClick={togglePause}
+          >
+            ⏸ PAUSE
+          </button>
         )}
       </div>
 
