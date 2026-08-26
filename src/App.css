@@ -1,0 +1,451 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #050505;
+  --panel: #0b0b0b;
+  --text: #f5f5f5;
+  --muted: #777;
+  --cyan: #00f5ff;
+  --pink: #ff2e88;
+}
+
+body {
+  min-width: 320px;
+  background:
+    radial-gradient(
+      circle at center,
+      #151515 0%,
+      #080808 45%,
+      #000 100%
+    );
+  color: var(--text);
+  font-family: "Courier New", monospace;
+  overflow: hidden;
+}
+
+.app {
+  min-height: 100vh;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+h1 {
+  font-size: clamp(3rem, 8vw, 6rem);
+  letter-spacing: 0.5rem;
+  margin-bottom: 1.5rem;
+
+  color: white;
+
+  text-shadow:
+    0 0 5px white,
+    0 0 15px var(--cyan),
+    0 0 35px var(--cyan);
+
+  animation: titleGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+  from {
+    text-shadow:
+      0 0 5px white,
+      0 0 15px var(--cyan);
+  }
+
+  to {
+    text-shadow:
+      0 0 10px white,
+      0 0 25px var(--cyan),
+      0 0 50px var(--cyan);
+  }
+}
+
+/* SCOREBOARD */
+
+.scoreboard {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  margin-bottom: 1.5rem;
+}
+
+.scoreboard div:not(.divider) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scoreboard span {
+  font-size: 0.75rem;
+  letter-spacing: 0.15rem;
+  color: var(--muted);
+}
+
+.scoreboard strong {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  color: white;
+}
+
+.scoreboard div:first-child strong {
+  color: var(--cyan);
+  text-shadow: 0 0 15px var(--cyan);
+}
+
+.scoreboard div:last-child strong {
+  color: var(--pink);
+  text-shadow: 0 0 15px var(--pink);
+}
+
+.divider {
+  font-size: 2.5rem;
+  color: #444;
+}
+
+/* GAME BOARD */
+
+.game-board {
+  width: min(1000px, 92vw);
+  height: min(600px, 60vh);
+
+  position: relative;
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 245, 255, 0.04),
+      transparent 25%,
+      transparent 75%,
+      rgba(255, 46, 136, 0.04)
+    ),
+    #030303;
+
+  border: 2px solid #333;
+
+  box-shadow:
+    0 0 20px rgba(0, 245, 255, 0.15),
+    0 0 40px rgba(255, 46, 136, 0.1),
+    inset 0 0 40px rgba(255, 255, 255, 0.03);
+}
+
+/* Scanline effect */
+
+.game-board::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  pointer-events: none;
+
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.025),
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+
+  z-index: 5;
+}
+
+/* CENTER LINE */
+
+.center-line {
+  position: absolute;
+
+  left: 50%;
+  top: 0;
+
+  height: 100%;
+
+  border-left: 3px dashed #333;
+
+  transform: translateX(-50%);
+}
+
+/* PADDLES */
+
+.paddle {
+  position: absolute;
+
+  width: 16px;
+  height: 100px;
+
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  border-radius: 4px;
+
+  z-index: 2;
+}
+
+.paddle-left {
+  left: 30px;
+
+  background: var(--cyan);
+
+  box-shadow:
+    0 0 10px var(--cyan),
+    0 0 25px var(--cyan),
+    0 0 45px rgba(0, 245, 255, 0.5);
+}
+
+.paddle-right {
+  right: 30px;
+
+  background: var(--pink);
+
+  box-shadow:
+    0 0 10px var(--pink),
+    0 0 25px var(--pink),
+    0 0 45px rgba(255, 46, 136, 0.5);
+}
+
+/* BALL */
+
+.ball {
+  position: absolute;
+
+  width: 18px;
+  height: 18px;
+
+  left: 50%;
+  top: 50%;
+
+  background: white;
+
+  border-radius: 50%;
+
+  transform: translate(-50%, -50%);
+
+  box-shadow:
+    0 0 10px white,
+    0 0 25px white,
+    0 0 50px var(--cyan);
+
+  z-index: 3;
+}
+
+/* GAME MESSAGE */
+
+.game-message {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+
+  background: rgba(0, 0, 0, 0.72);
+
+  backdrop-filter: blur(4px);
+
+  z-index: 10;
+}
+
+.game-message h2 {
+  font-size: clamp(2rem, 6vw, 4rem);
+
+  letter-spacing: 0.2rem;
+
+  margin-bottom: 1rem;
+
+  color: white;
+
+  text-shadow:
+    0 0 10px white,
+    0 0 25px var(--cyan);
+}
+
+.game-message p {
+  color: var(--muted);
+
+  font-size: clamp(0.8rem, 2vw, 1rem);
+
+  letter-spacing: 0.1rem;
+}
+
+/* CONTROLS */
+
+.controls {
+  margin-top: 1.5rem;
+
+  color: #666;
+
+  text-align: center;
+
+  font-size: 0.8rem;
+
+  line-height: 1.8;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .app {
+    padding: 1rem;
+  }
+
+  .game-board {
+    height: 55vh;
+  }
+
+  .paddle-left {
+    left: 15px;
+  }
+
+  .paddle-right {
+    right: 15px;
+  }
+
+  .paddle {
+    width: 12px;
+    height: 80px;
+  }
+}
+
+/* =========================
+   IMPACT EFFECTS
+========================= */
+
+/* Paddle briefly grows and flashes */
+
+.paddle-hit {
+  animation: paddleImpact 0.15s ease-out;
+}
+
+@keyframes paddleImpact {
+  0% {
+    transform: translateY(-50%) scaleX(1);
+  }
+
+  50% {
+    transform: translateY(-50%) scaleX(1.6);
+  }
+
+  100% {
+    transform: translateY(-50%) scaleX(1);
+  }
+}
+
+
+/* Ball briefly grows and glows */
+
+.ball-hit {
+  animation: ballImpact 0.18s ease-out;
+}
+
+@keyframes ballImpact {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) scale(1.8);
+
+    box-shadow:
+      0 0 15px white,
+      0 0 35px white,
+      0 0 70px #00f5ff;
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+
+/* Tiny arena shake */
+
+.screen-shake {
+  animation: screenShake 0.15s ease-in-out;
+}
+
+@keyframes screenShake {
+  0% {
+    transform: translate(0, 0);
+  }
+
+  25% {
+    transform: translate(-3px, 2px);
+  }
+
+  50% {
+    transform: translate(3px, -2px);
+  }
+
+  75% {
+    transform: translate(-2px, 1px);
+  }
+
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* =========================
+   COUNTDOWN
+========================= */
+
+.countdown-message {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.45);
+
+  backdrop-filter: blur(2px);
+
+  z-index: 10;
+}
+
+.countdown-number {
+  font-size: clamp(6rem, 18vw, 12rem);
+
+  font-weight: bold;
+
+  color: white;
+
+  line-height: 1;
+
+  text-shadow:
+    0 0 10px white,
+    0 0 30px var(--cyan),
+    0 0 70px var(--cyan);
+
+  animation: countdownPulse 0.8s ease-out;
+}
+
+@keyframes countdownPulse {
+  0% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0.9;
+    transform: scale(0.9);
+  }
+}
