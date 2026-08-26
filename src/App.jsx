@@ -34,10 +34,10 @@ function App() {
     velocityX: 0,
     velocityY: 0,
 
-    ballSpeed: 0.2,
-    initialSpeed: 0.2,
-    maxSpeed: 0.6,
-    speedIncrease: 1.08,
+    ballSpeed: 0.4,
+    initialSpeed: 0.4,
+    maxSpeed: 0.9,
+    speedIncrease: 1.06,
 
     status: "start",
   });
@@ -45,13 +45,18 @@ function App() {
   const resetBall = (direction = 1) => {
     const currentGame = game.current;
 
-    currentGame.ballX = currentGame.canvas.width / 2;
-    currentGame.ballY = currentGame.canvas.height / 2;
+    // Start from the centre
+    currentGame.ballX = 50;
+    currentGame.ballY = 50;
 
-    currentGame.ballSpeed = direction * 7;
+    // Reset to initial speed
+    currentGame.ballSpeed = currentGame.initialSpeed;
 
-    const randomAngle = (Math.random() - 0.5) * 6;
+    // Slight random angle
+    const randomAngle =
+      (Math.random() - 0.5) * (Math.PI / 3);
 
+    // Apply direction only horizontally
     currentGame.velocityX =
       Math.cos(randomAngle) *
       currentGame.ballSpeed *
